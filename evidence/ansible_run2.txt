@@ -1,0 +1,33 @@
+
+PLAY [Bootstrap Python in the report container] ********************************
+
+TASK [Install Python if it is missing] *****************************************
+ok: [pa3-report]
+
+PLAY [Configure the report web server] *****************************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Host 'pa3-report' is using the discovered Python interpreter at '/usr/bin/python3.11', but future installation of another Python interpreter could cause a different interpreter to be discovered. See https://docs.ansible.com/ansible-core/2.22/reference_appendices/interpreter_discovery.html for more information.
+ok: [pa3-report]
+
+TASK [Install nginx] ***********************************************************
+ok: [pa3-report]
+
+TASK [Read the generated summary] **********************************************
+ok: [pa3-report]
+
+TASK [Parse the generated summary] *********************************************
+ok: [pa3-report]
+
+TASK [Install the nginx site configuration] ************************************
+ok: [pa3-report]
+
+TASK [Install the report home page] ********************************************
+ok: [pa3-report]
+
+TASK [Ensure nginx is running] *************************************************
+ok: [pa3-report]
+
+PLAY RECAP *********************************************************************
+pa3-report                 : ok=8    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
