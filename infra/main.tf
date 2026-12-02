@@ -1,0 +1,82 @@
+terraform {
+  required_providers {
+    docker = {
+      source  = "kreuzwerker/docker"
+      version = "~> 3.0.2"
+    }
+  }
+}
+
+provider "docker" {}
+
+resource "docker_network" "pipeline" {
+  name = "pa3-net"
+}
+
+resource "docker_volume" "output" {
+  name = "pa3-out"
+}
+
+resource "docker_image" "report" {
+  name         = "debian:bookworm-slim"
+  keep_locally = true
+}
+
+resource "docker_container" "app" {
+  name     = "pa3-app"
+  image    = "net2008-pa3:1.0"
+  must_run = false
+  command  = ["/data/access.log", "/out"]
+
+  labels {
+    label = "owner"
+    value = var.student_id_last4
+  }
+
+  networks_advanced {
+    name = docker_network.pipeline.name
+  }
+
+  mounts {
+    target    = "/data"
+    source    = abspath("${path.module}/../data")
+    type      = "bind"
+    read_only = true
+  }
+
+  mounts {
+    target = "/out"
+    source = docker_volume.output.name
+    type   = "volume"
+  }
+}
+
+resource "docker_container" "report" {
+  name  = "pa3-report"
+  image = docker_image.report.image_id
+  command = [
+    "sleep", "infinity",
+  ]
+
+  labels {
+    label = "owner"
+    value = var.student_id_last4
+  }
+
+  networks_advanced {
+    name = docker_network.pipeline.name
+  }
+
+  mounts {
+    target = "/out"
+    source = docker_volume.output.name
+    type   = "volume"
+  }
+
+  ports {
+    internal = 80
+    external = var.report_port
+  }
+
+  depends_on = [docker_container.app]
+}
